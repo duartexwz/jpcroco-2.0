@@ -22,8 +22,6 @@ class ProdutosSchema(BaseModel):
     comprimento_cm: Decimal
     destaque: bool
     ativo: bool
-    created_at: datetime
-    updated_at: datetime
 
 
 class ProdutosResponseSchema(BaseModel):
@@ -67,6 +65,7 @@ class ProdutosUpdateSchema(BaseModel):
     comprimento_cm: Optional[Decimal]
     destaque: Optional[bool]
     ativo: Optional[bool]
+
 
 class ProdutosFilter(BaseModel):
     """Cria o schema de filtragem dos produtos, para buscas e mais"""

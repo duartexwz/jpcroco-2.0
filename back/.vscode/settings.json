@@ -1,0 +1,28 @@
+{
+    "pgsql.connections": [
+        {
+            "id": "23A9025A-0A49-413F-8810-A01770F80F74",
+            "groupId": "C04CD77F-F923-4B2B-95F7-83419D6D2339",
+            "authenticationType": "SqlLogin",
+            "connectTimeout": "30",
+            "applicationName": "vscode-pgsql",
+            "clientEncoding": "utf8",
+            "sslmode": "prefer",
+            "savePassword": true,
+            "sslRootCertMode": "none",
+            "server": "localhost",
+            "user": "jpcroco_admin",
+            "password": "",
+            "database": "jpcroco",
+            "profileName": "jpcroco",
+            "port": "5432",
+            "sshPassword": "",
+            "profileOrigin": "parameters",
+            "legacyCredentialBlocks": {
+                "database": true,
+                "ssh": true
+            },
+            "expiresOn": 0
+        }
+    ]
+}

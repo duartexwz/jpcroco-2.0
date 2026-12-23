@@ -5,18 +5,18 @@ from typing import Optional
 
 from pydantic import BaseModel, EmailStr
 
+from api.schemas.enums import RoleUsuario
+
 
 class UserSchema(BaseModel):
     """Schemas de dados a serem enviados no cadastro de usuários."""
 
     email: EmailStr
     password_hash: str
-    role: int
+    role: RoleUsuario
     nome_completo: str
     cpf: str
     ativo: bool
-    created_at: datetime
-    updated_at: datetime
 
 
 class UserResponseSchema(BaseModel):
@@ -24,7 +24,7 @@ class UserResponseSchema(BaseModel):
 
     id: int
     email: EmailStr
-    role: int
+    role: RoleUsuario
     nome_completo: str
     telefone: str
     cpf: str
@@ -43,7 +43,7 @@ class UserUpdateSchema(BaseModel):
     """Schema de atualização da tabela de usuários com dados opcionais"""
 
     email: Optional[EmailStr]
-    role: Optional[int]
+    role: Optional[RoleUsuario]
     nome_completo: Optional[str]
     telefone: Optional[str]
     cpf: Optional[str]
@@ -56,7 +56,7 @@ class UserFilter(BaseModel):
     """Cria o schemas dos parametros de filtragem de dados do usuário."""
 
     email: Optional[EmailStr]
-    role: Optional[int]
+    role: Optional[RoleUsuario]
     nome_completo: Optional[str]
     telefone: Optional[str]
     cpf: Optional[str]

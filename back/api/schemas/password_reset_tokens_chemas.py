@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel
 
 
-class PasswordResetSchema(BaseModel):
+class PasswordResetTokensSchema(BaseModel):
     """Schema do json que deve ser enviado no cadastro do reset password"""
 
     usuario_id: int

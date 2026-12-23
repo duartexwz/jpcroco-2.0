@@ -12,7 +12,6 @@ class PushSubscriptionSchema(BaseModel):
     endpoint: str
     p256dh: str
     auth: str
-    created_at: datetime
 
 
 class PushSubscriptionResponseSchema(BaseModel):

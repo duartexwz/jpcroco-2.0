@@ -13,7 +13,6 @@ class ConsentimentosSchema(BaseModel):
     versao_termo: str
     aceito: bool
     ip_origem: str
-    created_at: datetime
 
 
 class ConsentimentosResponseSchema(BaseModel):
