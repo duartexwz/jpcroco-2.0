@@ -14,7 +14,7 @@ from api.settings import settings
 
 async def create_db_pool() -> asyncpg.Pool:
     """Monta o pool de conexões com o banco de dados"""
-    return asyncpg.create_pool(settings.DATABASE_URL, min_size=5)
+    return await asyncpg.create_pool(settings.DATABASE_URL, min_size=5)
 
 
 async def close_db_pool(pool: asyncpg.Pool | None) -> None:

@@ -11,17 +11,17 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
-    DATABASE_URL: str
-    CLIENT_ID: int
-    CLIENT_SECRET: str
-    SECRET_KEY: str
-    ALGORITHM: str
-    ACCESS_TOKEN_EXPIRES_MINUTES: str
-    ACCESS_TOKEN_EXPIRES_DAY: str
-    COOKIE_DOMAIN: str
-    COOKIE_SAMESITE: str
-    COOKIE_SECURE: bool
-    COOKIE_ORIGIN: str
+    DATABASE_URL: str | None = None
+    CLIENT_ID: int | None = None
+    CLIENT_SECRET: str | None = None
+    SECRET_KEY: str | None = None
+    ALGORITHM: str | None = None
+    ACCESS_TOKEN_EXPIRE_MINUTES: str | None = None
+    ACCESS_TOKEN_EXPIRE_DAYS: str | None = None
+    COOKIE_DOMAIN: str | None = None
+    COOKIE_SAMESITE: str | None = None
+    COOKIE_SECURE: bool | None = None
+    COOKIE_ORIGIN: str | None = None
 
 
 settings = Settings()

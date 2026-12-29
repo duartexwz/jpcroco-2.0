@@ -15,6 +15,7 @@ class UserSchema(BaseModel):
     password_hash: str
     role: RoleUsuario
     nome_completo: str
+    telefone: str
     cpf: str
     ativo: bool
 

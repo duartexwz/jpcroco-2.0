@@ -204,15 +204,15 @@ async def get_current_user(
         if not subject_email:
             raise _credentials_exception()
 
-    except (DecodeError, ExpiredSignatureError, InvalidTokenError):
-        raise _credentials_exception()
+    except (DecodeError, ExpiredSignatureError, InvalidTokenError) as exc:
+        raise _credentials_exception() from exc
 
     return await get_user_by_email(db, subject_email)
 
 
 async def get_optional_current_user(
     db: Database,
-    token: Token | None,
+    token: Token | None = None,
     access_token: Annotated[str | None, Cookie(alias="access_token")] = None,
 ) -> UsuarioLogado | None:
     """

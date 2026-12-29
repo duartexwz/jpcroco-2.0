@@ -144,7 +144,7 @@ class QueryRepository:
     campos: list[str]
     mapa_filtros: dict[str, Operador] = {}
 
-    async def search(
+    async def buscar(
         self,
         db: Connection,
         filtro: PaginationModel,

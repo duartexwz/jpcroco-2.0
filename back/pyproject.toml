@@ -8,7 +8,7 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.13,<3.15"
 dependencies = [
-    "fastapi (>=0.168.4,<0.169.0)",
+    "fastapi[standard] (>=0.170.3,<0.171.0)",
     "pytest-cov (>=7.1.0,<8.0.0)",
     "pydantic (>=2.14.4,<3.0.0)",
     "pydantic-settings (>=2.16.4,<3.0.0)",
@@ -27,7 +27,8 @@ build-backend = "poetry.core.masonry.api"
 [dependency-groups]
 dev = [
     "taskipy (>=1.14.1,<2.0.0)",
-    "ruff (>=0.17.8,<0.18.0)"
+    "ruff (>=0.17.8,<0.18.0)",
+    "pytest-asyncio (>=1.5.0,<2.0.0)"
 ]
 
 [tool.ruff]
@@ -44,4 +45,4 @@ quote-style = "double"
 test = "task format && pytest --cov=api"
 lint = "ruff check ."
 format = "ruff check --fix && ruff format"
-
+run = "poetry run fastapi dev api/app.py"

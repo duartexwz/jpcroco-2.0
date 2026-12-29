@@ -61,10 +61,3 @@ class Operador(StrEnum):
     MAIOR_IGUAL = ">="
     MENOR = "<"
     MENOR_IGUAL = "<="
-
-
-class NiveisAcessoEnum(StrEnum):
-    """Cria os niveis acesso utilizados nos bloqueios de segurança"""
-
-    CLIENTE = "cliente"
-    ADMIN = "admin"
