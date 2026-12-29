@@ -1,7 +1,7 @@
 """Cria o enum de status da entrega e status do
 pedido com base na tabela enum do banco de dados"""
 
-from enum import IntEnum, StrEnum
+from enum import StrEnum
 
 
 class StatusPedidoEnum(StrEnum):
@@ -18,6 +18,7 @@ class StatusPedidoEnum(StrEnum):
 
 class TipoEntregaEnum(StrEnum):
     """Cria o enum de tipo de entrega do produto"""
+
     SUPERFRETE = "superfrete"
     MELHOR_ENVIO = "melhorenvio"
     UBER_DIRECT = "uber_direct"
@@ -43,11 +44,13 @@ class TipoCupomEnum(StrEnum):
     FRETE_GRATIS = "frete_gratis"
     VALOR_FIXO = "valor_fixo"
 
+
 class RoleUsuario(StrEnum):
-    """Cria o tipo de role """
+    """Cria o tipo de role"""
 
     ADMIN = "admin"
     CLIENTE = "cliente"
+
 
 class Operador(StrEnum):
     """Cria os operadores utilizados no PostgreSql"""
@@ -59,8 +62,9 @@ class Operador(StrEnum):
     MENOR = "<"
     MENOR_IGUAL = "<="
 
+
 class NiveisAcessoEnum(StrEnum):
     """Cria os niveis acesso utilizados nos bloqueios de segurança"""
 
     CLIENTE = "cliente"
-    ADMIN  = "admin"
+    ADMIN = "admin"

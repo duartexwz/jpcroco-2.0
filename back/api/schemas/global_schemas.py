@@ -1,7 +1,6 @@
 """Cria os schemas globais usados em todo o projeto"""
 
-from pydantic import BaseModel
-
+from pydantic import BaseModel, EmailStr
 
 
 class PaginationModel(BaseModel):
@@ -9,3 +8,10 @@ class PaginationModel(BaseModel):
 
     offset: int = 0
     limit: int = 10
+
+
+class UsuarioLogado(BaseModel):
+    """Cria o schema do usuário logado na sessão"""
+
+    nome: str
+    email: EmailStr

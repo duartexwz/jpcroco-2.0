@@ -1,6 +1,6 @@
 """
-    Arquivo geral de queries (SqlQuer / QueryRepositorie)
-    e repositórios das tabelas Jp Croco
+Arquivo geral de queries (SqlQuer / QueryRepositorie)
+e repositórios das tabelas Jp Croco
 """
 
 from http import HTTPStatus
@@ -8,24 +8,25 @@ from typing import Any
 
 from asyncpg import Connection
 from fastapi import HTTPException
-from schemas.global_schemas import PaginationModel
 
 from api.schemas.enums import Operador
+from api.schemas.global_schemas import PaginationModel
+
 
 class SqlQuery:
     """
-        Construtor de consultas SQL dinâmicas
-        (padrão "builder").
+    Construtor de consultas SQL dinâmicas
+    (padrão "builder").
 
-        Acumula filtros (WHERE), campos de UPDATE (SET),
-        ordenação (ORDER BY) e paginação e monta a query pronta com 
-        placeholders $1, $2 do asyngpg
+    Acumula filtros (WHERE), campos de UPDATE (SET),
+    ordenação (ORDER BY) e paginação e monta a query pronta com
+    placeholders $1, $2 do asyngpg
     """
 
-    #Função que instancia a classe 
+    # Função que instancia a classe
     def __init__(self, tabela: str, campos: list[str]):
         """Cria os parametros que serão utlizados nas querys"""
-        
+
         self.tabela = tabela
         self.campos = campos
 
@@ -95,9 +96,7 @@ class SqlQuery:
         """Monta a query UPDATE final com RETURNING"""
 
         if not self.sets:
-            raise ValueError(
-                "Nenhum campo definido para atualizar (use .definir())."
-            )
+            raise ValueError("Nenhum campo definido para atualizar (use .definir()).")
 
         set_str = ", ".join(self.sets)
         query = f"UPDATE {self.tabela} SET {set_str}"
@@ -110,12 +109,11 @@ class SqlQuery:
         return query, self.params
 
     def build_insert(self, dados: dict[str, Any]) -> tuple[str, list[Any]]:
-        """Monta uma query INSERT dinâmica com base nas chaves ` dados `. """
+        """Monta uma query INSERT dinâmica com base nas chaves ` dados `."""
 
         if not dados:
             raise HTTPException(
-                detail="Nenhum campo para inserir",
-                status_code=HTTPStatus.BAD_REQUEST
+                detail="Nenhum campo para inserir", status_code=HTTPStatus.BAD_REQUEST
             )
 
         colunas = []
@@ -127,7 +125,7 @@ class SqlQuery:
             placeholders.append(f"${params_index}")
 
         campos_str = ", ".join(self.campos)
-        query = f""" 
+        query = f"""
             INSERT INTO {self.tabela} ({", ".join(colunas)})
             VALUES ({", ".join(placeholders)})
             RETURNING ({campos_str})
@@ -138,8 +136,8 @@ class SqlQuery:
 
 class QueryRepository:
     """
-        Base genérica para os repositórios de cada tabela do sistema
-        JpCroco.
+    Base genérica para os repositórios de cada tabela do sistema
+    JpCroco.
     """
 
     tabela: str
@@ -171,13 +169,7 @@ class QueryRepository:
         resultado = await db.fetch(query, *params)
         return [dict(row) for row in resultado]
 
-
-    async def buscar_por_id(
-        self,
-        db: Connection,
-        campo: str,
-        id_valor: Any
-    ) -> dict | None:
+    async def buscar_por_id(self, db: Connection, id_valor: Any) -> dict | None:
         """Busca um único registro pela coluna ``id``"""
 
         campos_str = ", ".join(self.campos)
@@ -185,32 +177,22 @@ class QueryRepository:
         resultado = await db.fetchrow(query, id_valor)
 
         return dict(resultado) if resultado else None
-        
-    
+
     async def buscar_por_campo(
-        self,
-        db: Connection,
-        campo: str,
-        valor: Any
+        self, db: Connection, campo: str, valor: Any
     ) -> dict | None:
         """Busca um único registro por um campo específico na tabela"""
 
         if campo not in self.campos:
-            raise ValueError(
-                f"Campo inválido para {self.tabela}: {campo}"
-            )
+            raise ValueError(f"Campo inválido para {self.tabela}: {campo}")
 
         campos_str = ", ".join(self.campos)
         query = f"SELECT {campos_str} FROM {self.tabela} WHERE {campo} = $1"
-        resultado =  await db.fetchrow(query, valor)
+        resultado = await db.fetchrow(query, valor)
 
         return dict(resultado) if resultado else None
 
-    async def buscar_por_username(
-        self,
-        db: Connection,
-        username: str
-    ) -> dict | None:
+    async def buscar_por_username(self, db: Connection, username: str) -> dict | None:
         """Busca um usuário pela coluna `` email `` usado no login"""
         return await self.buscar_por_campo(db, "email", username)
 
@@ -219,15 +201,13 @@ class QueryRepository:
         db: Connection,
         joins: list[tuple[str, str]],
         campos_select: list[str],
-        filtros:  dict[str, Any] | None = None,
+        filtros: dict[str, Any] | None = None,
     ) -> list[dict]:
         """Realiza uma busca com JOIN em outras tabelas"""
 
-        joins_sql = " ".join(
-            f"JOIN {tabela} ON {condicao}" for tabela, condicao in joins
-        )
+        joins_sql = " ".join(f"JOIN {tabela} ON {condicao}" for tabela, condicao in joins)
 
-        campos_str = ", ".join(self.campos)
+        campos_str = ", ".join(campos_select)
         query = f"SELECT {campos_str} FROM {self.tabela} {joins_sql}"
 
         params: list[Any] = []
@@ -262,4 +242,79 @@ class QueryRepository:
 
         return resultado is not None
 
-    
+    async def existe_conflito(
+        self, db: Connection, filtros: dict[str, Any], excluir_id: Any = None
+    ) -> bool:
+        """Verifica se existe algum registro combinando todos os filtros informados."""
+
+        if not filtros:
+            raise HTTPException(
+                detail="Nenhum campo informado para validar.",
+                status_code=HTTPStatus.BAD_REQUEST,
+            )
+
+        condicoes: list[str] = []
+        params: list[Any] = []
+
+        for campo, valor in filtros.items():
+            params.append(valor)
+            condicoes.append(f"{campo}  = ${len(params)}")
+
+        if excluir_id is not None:
+            params.append(excluir_id)
+            condicoes.append(f"id != ${len(params)}")
+
+        query = f"""
+            SELECT 1 FROM {self.tabela}
+            WHERE {" AND ".join(condicoes)}
+            LIMIT 1
+        """
+
+        resultado = await db.fetchval(query, *params)
+        return resultado is not None
+
+    async def criar(self, db: Connection, dados: dict[str, Any]) -> dict | None:
+        """Insere um novo registro na
+        tabela do banco de dados e retorna os campos criados."""
+
+        builder = SqlQuery(self.tabela, self.campos)
+
+        query, params = builder.build_insert(dados)
+
+        resultado = await db.fetchrow(query, *params)
+
+        return dict(resultado) if resultado else None
+
+    async def atualizar(
+        self, db: Connection, id_valor: Any, dados: dict[str, Any]
+    ) -> dict | None:
+        """Atualiza o valor de uma tabela de acordo com os dados inseridos."""
+
+        if not dados:
+            return None
+
+        builder = SqlQuery(self.tabela, self.campos)
+        for campo, valor in dados.items():
+            builder.definir(campo, valor)
+        builder.filtrar("id", id_valor, Operador.IGUAL)
+
+        query, params = builder.build_update()
+        resultado = await db.fetchrow(query, *params)
+        return dict(resultado) if resultado else None
+
+    async def deletar(self, db: Connection, id_valor: Any) -> dict | None:
+        """Deleta um registro da tabela do banco de dados."""
+
+        campos_str = ", ".join(self.campos)
+        query = f"""
+            DELETE FROM {self.tabela}
+            WHERE id = $1
+            RETURNING {campos_str}
+        """
+
+        # Faz a transação de forma segura, e caso de algum erro
+        # O próprio asyncpg corrige
+        async with db.transaction():
+            resultado = await db.fetchrow(query, id_valor)
+
+        return dict(resultado) if resultado else None
