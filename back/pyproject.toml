@@ -28,8 +28,14 @@ build-backend = "poetry.core.masonry.api"
 dev = [
     "taskipy (>=1.14.1,<2.0.0)",
     "ruff (>=0.17.8,<0.18.0)",
-    "pytest-asyncio (>=1.5.0,<2.0.0)"
+    "pytest-asyncio (>=1.5.0,<2.0.0)",
+    "httpx (>=0.29.0,<0.30.0)",
+    "pytest (>=9.2.0,<10.0.0)"
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
 
 [tool.ruff]
 line-length = 90
@@ -44,5 +50,5 @@ quote-style = "double"
 [tool.taskipy.tasks]
 test = "task format && pytest --cov=api"
 lint = "ruff check ."
-format = "ruff check --fix && ruff format"
+format = "ruff check --select I --fix && ruff format && ruff check --fix"
 run = "poetry run fastapi dev api/app.py"

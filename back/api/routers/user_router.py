@@ -34,7 +34,7 @@ class UserRouter:
         self._register_routes()
 
     def _register_routes(self) -> None:
-        """Registra a rota de cadastrar usuários"""
+        """Registra as rotas de usuários"""
         self.router.add_api_route(
             path="/",
             endpoint=self.create_user,
@@ -42,6 +42,29 @@ class UserRouter:
             summary="Rota de criação de usuários",
             response_model=UserResponseSchema,
             status_code=HTTPStatus.CREATED,
+        )
+        self.router.add_api_route(
+            path="/list",
+            endpoint=self.list_user,
+            methods=["GET"],
+            summary="Lista todos os usuários",
+            response_model=UserList,
+            status_code=HTTPStatus.OK,
+        )
+        self.router.add_api_route(
+            path="/update",
+            endpoint=self.update_user,
+            methods=["PUT"],
+            summary="Enpoint de atualizar dados do usuário",
+            response_model=UserResponseSchema,
+            status_code=HTTPStatus.OK,
+        )
+        self.router.add_api_route(
+            path="/delete",
+            endpoint=self.delete_user,
+            methods=["DELETE"],
+            response_model=UserResponseSchema,
+            status_code=HTTPStatus.OK,
         )
 
     async def create_user(
@@ -56,34 +79,12 @@ class UserRouter:
             db=db, current_user=current_user, usuario=usuario, request=request
         )
 
-    def _register_routes(self) -> None:
-        """Registra a rota de listar usuários"""
-        self.router.add_api_route(
-            path="/list",
-            endpoint=self.list_user,
-            methods=["GET"],
-            summary="Lista todos os usuários",
-            response_model=UserList,
-            status_code=HTTPStatus.OK,
-        )
-
     async def list_user(
-        self, db: TDatabase, filtrar: UserFilter, current_user: TSession
+        self, db: TDatabase, filtrar: TUserFilter, current_user: TSession
     ) -> dict:
         """Cria a listagem de usuários"""
         return await self.usuario_service.list_user(
             db=db, current_user=current_user, filtrar=filtrar
-        )
-
-    def _register_routes(self) -> None:
-        """Registra a rota de atualizar usuários"""
-        self.router.add_api_route(
-            path="/update",
-            endpoint=self.update_user,
-            methods=["PUT"],
-            summary="Enpoint de atualizar dados do usuário",
-            response_model=UserResponseSchema,
-            status_code=HTTPStatus.OK,
         )
 
     async def update_user(  # noqa: PLR0913,PLR0917
@@ -106,19 +107,9 @@ class UserRouter:
             excluir_id=excluir_id,
         )
 
-    def _register_route(self) -> None:
-        """Registra a rota de deletar usuários"""
-        self.router.add_api_route(
-            path="/delete",
-            endpoint=self.delete_user,
-            methods=["DELETE"],
-            response_model=UserResponseSchema,
-            status_code=HTTPStatus.OK,
-        )
-
     async def delete_user(
         self, db: TDatabase, usuario_id: int, current_user: TSession, request: Request
-    ) -> None:
+    ) -> dict:
         """Monta o delete de usuários"""
 
         return await self.usuario_service.delete_user(

@@ -26,3 +26,9 @@ class AuditoriaResponseSchema(BaseModel):
     detalhes_json: dict[str, Any] = {}
     ip_origem: str
     created_at: datetime
+
+
+class AuditoriaList(AuditoriaResponseSchema):
+    """Cria o schema de listagem dos logs"""
+
+    logs: list[AuditoriaSchema]

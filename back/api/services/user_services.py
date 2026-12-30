@@ -233,4 +233,4 @@ class UsuarioService:
             request=request,
         )
 
-        return True
+        return {"message": "Conta desativada com sucesso!"}

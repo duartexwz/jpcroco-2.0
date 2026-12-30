@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 
 from api.database import close_db_pool, create_db_pool
-from api.routers.user_routers import UserRouter
+from api.routers.user_router import UserRouter
 
 
 @asynccontextmanager
