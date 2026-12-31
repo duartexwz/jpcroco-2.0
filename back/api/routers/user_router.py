@@ -92,7 +92,6 @@ class UserRouter:
         db: TDatabase,
         usuario_id: int,
         usuario: UserUpdateSchema,
-        excluir_id: int,
         current_user: TSession,
         request: Request,
     ) -> dict:
@@ -104,7 +103,6 @@ class UserRouter:
             usuario=usuario,
             current_user=current_user,
             request=request,
-            excluir_id=excluir_id,
         )
 
     async def delete_user(

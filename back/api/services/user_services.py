@@ -118,7 +118,6 @@ class UsuarioService:
         db: TDatabase,
         usuario_id: int,
         usuario: UserUpdateSchema,
-        excluir_id: int,
         current_user: TSession,
         request: Request,
     ) -> UserResponseSchema:
@@ -139,22 +138,27 @@ class UsuarioService:
 
         dados = usuario.model_dump(exclude_unset=True)
 
+        if not dados:
+            raise HTTPException(
+                detail="Nenhum campo para atualizar", status_code=HTTPStatus.BAD_REQUEST
+            )
+
         if usuario.nome_completo in dados and await self.usuario_repository.existe(
-            db, "nome_completo", usuario.nome_completo, excluir_id=excluir_id
+            db, "nome_completo", usuario.nome_completo
         ):
             raise HTTPException(
                 detail="O nome já pertence a um usuário", status_code=HTTPStatus.CONFLICT
             )
 
         if usuario.email in dados and await self.usuario_repository.existe(
-            db, "email", usuario.email, excluir_id=excluir_id
+            db, "email", usuario.email
         ):
             raise HTTPException(
                 detail="o email já pertence a um usuário", status_code=HTTPStatus.CONFLICT
             )
 
         if usuario.cpf in dados and await self.usuario_repository.existe(
-            db, "cpf", usuario.cpf, excluir_id=excluir_id
+            db, "cpf", usuario.cpf
         ):
             raise HTTPException(
                 detail="O cpf já pertence a um usuário", status_code=HTTPStatus.CONFLICT
@@ -163,12 +167,7 @@ class UsuarioService:
         if usuario.password in dados and dados["password_hash"]:
             dados["password_hash"] = get_password_hash(dados["password_hash"])
 
-        if not dados:
-            raise HTTPException(
-                detail="Nenhum campo para atualizar", status_code=HTTPStatus.BAD_REQUEST
-            )
-
-        resultado = await self.usuario_repository.atualizar(db, excluir_id, dados)
+        resultado = await self.usuario_repository.atualizar(db, dados)
 
         if resultado is None:
             raise HTTPException(
